@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "composite": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": [
+    "electron.vite.config.ts",
+    "electron/**/*",
+    "profiles/**/*",
+    "src/core/**/*",
+    "src/voice/fastCommandParser.ts",
+    "src/voice/textPreprocessor.ts",
+    "src/voice/voiceOrchestrator.ts",
+    "src/vision/pointerFilter.ts",
+    "src/vision/handProcessor.ts",
+    "src/vision/eyeProcessor.ts",
+    "tests/**/*"
+  ]
+}

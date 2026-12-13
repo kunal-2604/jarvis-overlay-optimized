@@ -1,0 +1,40 @@
+{
+  "name": "assist-overlay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Universal Assistive AI Overlay (Electron.js) with Voice + Gemini, Hand Gestures, and Eye Tracking",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "node scripts/run-electron-vite.mjs dev",
+    "build": "electron-vite build",
+    "preview": "node scripts/run-electron-vite.mjs preview",
+    "smoke": "npm run build && node scripts/run-electron-vite.mjs electron --smoke-test",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "vitest run",
+    "pack:dir": "npm run build && electron-builder --dir",
+    "dist:win": "npm run build && electron-builder --win"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.6.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@google/genai": "^3.8.0",
+    "@mediapipe/tasks-vision": "^1.3.0",
+    "@nut-tree-fork/nut-js": "^4.2.6",
+    "dotenv": "^18.0.10",
+    "get-windows": "^10.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  }
+}
