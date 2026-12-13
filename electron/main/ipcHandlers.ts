@@ -3,7 +3,6 @@ import { existsSync } from 'fs'
 import { join } from 'path'
 import { getAppProfile } from '../../profiles/registry'
 import { resolveShortcutForPlatform } from '../../profiles/types'
-import type { AssistantEventBus } from '../../src/core/events'
 import type { ActiveAppContext, AssetHealthStatus, AssistAction, Mode, ProfileId } from '../../src/core/types'
 import { GeminiClient, type GeminiQueryRequest } from './ai/geminiClient'
 import type { PlanExecutor } from './execution/executor'
@@ -11,23 +10,20 @@ import type { AssistantOrchestrator } from './intelligence/assistantOrchestrator
 import { getOverlayWindow, setOverlayIgnoreMouse } from './overlayWindow'
 import type { PlatformDriver } from './platform/PlatformDriver'
 import type { ContextStore, LongTermPreferences } from './storage/contextStore'
-import type { ToolRegistry } from './tools/types'
 import type { MoonshineSpeechSidecar } from './voice/moonshineSidecar'
 import type { WindowWatcher } from './windowWatcher'
 
-export interface MainServices {
+interface MainServices {
   driver: PlatformDriver
   windowWatcher: WindowWatcher
   geminiClient: GeminiClient
   speechSidecar: MoonshineSpeechSidecar
   contextStore: ContextStore
-  eventBus: AssistantEventBus
-  toolRegistry: ToolRegistry
   planExecutor: PlanExecutor
   assistantOrchestrator: AssistantOrchestrator
 }
 
-export function resolveAssetsRoot(): string {
+function resolveAssetsRoot(): string {
   if (app.isPackaged) {
     return join(process.resourcesPath, 'assets')
   }
@@ -197,27 +193,8 @@ export function registerIpcHandlers(services: MainServices): void {
     triggerEmergencyStop(reason || 'hud')
   })
 
-  ipcMain.handle('assist:toggle-visibility', () => {
-    const win = getOverlayWindow()
-    if (!win || win.isDestroyed()) return false
-    if (win.isVisible()) {
-      win.hide()
-      return false
-    }
-    win.showInactive()
-    return true
-  })
-
   ipcMain.handle('assist:quit-app', () => {
     app.quit()
-  })
-
-  ipcMain.handle('assist:get-platform', () => {
-    return process.platform
-  })
-
-  ipcMain.handle('assist:get-asset-status', () => {
-    return checkAssetHealth(services.geminiClient)
   })
 
   ipcMain.handle('assist:get-active-app', () => {
@@ -285,17 +262,6 @@ export function registerIpcHandlers(services: MainServices): void {
     return updated
   })
 
-  ipcMain.handle('assist:get-recent-events', (_event, limit?: number) => {
-    return services.eventBus.getRecentEvents(limit)
-  })
-
-  ipcMain.handle(
-    'assist:execute-tool',
-    async (_event, payload: { toolName: string; args: Record<string, unknown> }) => {
-      return services.planExecutor.executeSingleTool(payload.toolName, payload.args)
-    }
-  )
-
   ipcMain.handle(
     'assist:resolve-confirmation',
     async (_event, payload: { planId: string; approved: boolean }) => {
@@ -307,14 +273,6 @@ export function registerIpcHandlers(services: MainServices): void {
     return services.planExecutor.undoLast()
   })
 
-  ipcMain.handle('assist:list-tools', () => {
-    return services.toolRegistry.list().map((t) => ({
-      name: t.name,
-      description: t.description,
-      permissionLevel: t.permissionLevel
-    }))
-  })
-
   ipcMain.handle('assist:process-instruction', async (_event, text: string) => {
     return services.assistantOrchestrator.handleInstruction(text)
   })
@@ -324,5 +282,3 @@ export function registerIpcHandlers(services: MainServices): void {
     void flushMouseMove()
   })
 }
-
-export type { Mode }

@@ -31,7 +31,7 @@ class LowPassFilter {
  * One-Euro adaptive low-pass filter:
  * Heavily damps hand tremor when moving slowly while remaining snappy during fast sweeps.
  */
-export class OneEuroFilter1D {
+class OneEuroFilter1D {
   private readonly xFilter = new LowPassFilter()
   private readonly dxFilter = new LowPassFilter()
   private prevTimeMs: number | null = null

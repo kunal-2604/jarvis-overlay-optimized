@@ -258,36 +258,36 @@ export const App: React.FC = () => {
 
   const applyModeEvent = useCallback(
     (event: ModeEvent) => {
-      setModeState((prev) => {
-        const next = transitionMode(prev, event)
-        modeStateRef.current = next
-        sttProvider.syncMode(next.mode)
-        if (next.mode !== prev.mode) {
-          handProcessor.notifyModeChange(next.mode)
-          if (next.mode === 'POINTER') {
-            ensureGlideLoopRef.current?.()
-            void window.assistAPI.getCursorPosition().then((pos) => {
-              handProcessor.seedCursor(pos.x, pos.y)
-              lastMouseSentRef.current = { x: pos.x, y: pos.y }
-            })
-          } else if (animFrameRef.current !== null) {
-            window.cancelAnimationFrame(animFrameRef.current)
-            animFrameRef.current = null
-          }
+      const prev = modeStateRef.current
+      const next = transitionMode(prev, event)
+      modeStateRef.current = next
+      setModeState(next)
+
+      sttProvider.syncMode(next.mode)
+      if (next.mode !== prev.mode) {
+        handProcessor.notifyModeChange(next.mode)
+        if (next.mode === 'POINTER') {
+          ensureGlideLoopRef.current?.()
+          void window.assistAPI.getCursorPosition().then((pos) => {
+            handProcessor.seedCursor(pos.x, pos.y)
+            lastMouseSentRef.current = { x: pos.x, y: pos.y }
+          })
+        } else if (animFrameRef.current !== null) {
+          window.cancelAnimationFrame(animFrameRef.current)
+          animFrameRef.current = null
         }
-        if (next.eyeScrollActive !== prev.eyeScrollActive) {
-          eyeProcessor.reset()
-          gazeZoneRef.current = 'NONE'
-          if (!next.eyeScrollActive) {
-            setGazeEdge({ zone: 'NONE', progress: 0 })
-          } else {
-            requestFaceInit()
-          }
+      }
+      if (next.eyeScrollActive !== prev.eyeScrollActive) {
+        eyeProcessor.reset()
+        gazeZoneRef.current = 'NONE'
+        if (!next.eyeScrollActive) {
+          setGazeEdge({ zone: 'NONE', progress: 0 })
+        } else {
+          void requestFaceInit()
         }
-        targetFrameIntervalMsRef.current =
-          next.mode === 'POINTER' ? 33 : next.eyeScrollActive ? 195 : 220
-        return next
-      })
+      }
+      targetFrameIntervalMsRef.current =
+        next.mode === 'POINTER' ? 33 : next.eyeScrollActive ? 195 : 220
     },
     [eyeProcessor, handProcessor, requestFaceInit, sttProvider]
   )

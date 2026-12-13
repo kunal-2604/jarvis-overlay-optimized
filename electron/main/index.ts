@@ -216,8 +216,6 @@ if (!gotSingleInstanceLock) {
       geminiClient,
       speechSidecar,
       contextStore,
-      eventBus,
-      toolRegistry,
       planExecutor,
       assistantOrchestrator
     })

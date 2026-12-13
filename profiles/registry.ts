@@ -19,7 +19,3 @@ const PROFILE_REGISTRY: Record<ProfileId, AppProfile> = {
 export function getAppProfile(profileId: ProfileId): AppProfile {
   return PROFILE_REGISTRY[profileId] ?? genericProfile
 }
-
-export function getAllProfiles(): AppProfile[] {
-  return Object.values(PROFILE_REGISTRY)
-}

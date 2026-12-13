@@ -1001,10 +1001,6 @@ body,
   display: inline-flex;
 }
 
-.hud-tile-wide {
-  width: 100%;
-}
-
 /* ============================================================
    Theme 1: Obsidian Glass — Eye Scroll Edge Bar & Calibration
    ============================================================ */

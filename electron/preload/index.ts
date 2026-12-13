@@ -11,17 +11,8 @@ const assistAPI: AssistAPI = {
   triggerEmergencyStop: (reason = 'hud') => {
     return ipcRenderer.invoke('assist:emergency-stop', reason)
   },
-  toggleOverlayVisibility: () => {
-    return ipcRenderer.invoke('assist:toggle-visibility')
-  },
   quitApp: () => {
     return ipcRenderer.invoke('assist:quit-app')
-  },
-  getPlatform: () => {
-    return ipcRenderer.invoke('assist:get-platform')
-  },
-  getAssetStatus: () => {
-    return ipcRenderer.invoke('assist:get-asset-status')
   },
   getActiveApp: () => {
     return ipcRenderer.invoke('assist:get-active-app')
@@ -35,20 +26,11 @@ const assistAPI: AssistAPI = {
   updatePreferences: (patch) => {
     return ipcRenderer.invoke('assist:update-preferences', patch)
   },
-  getRecentEvents: (limit) => {
-    return ipcRenderer.invoke('assist:get-recent-events', limit)
-  },
-  executeTool: (toolName, args) => {
-    return ipcRenderer.invoke('assist:execute-tool', { toolName, args })
-  },
   resolveConfirmation: (planId, approved) => {
     return ipcRenderer.invoke('assist:resolve-confirmation', { planId, approved })
   },
   undoLastTool: () => {
     return ipcRenderer.invoke('assist:undo-last-tool')
-  },
-  listTools: () => {
-    return ipcRenderer.invoke('assist:list-tools')
   },
   processInstruction: (text) => {
     return ipcRenderer.invoke('assist:process-instruction', text)

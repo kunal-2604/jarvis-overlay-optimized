@@ -362,31 +362,7 @@ export class HandGestureProcessor {
 
       this.lastCursor = computedCursor
       events.push({ type: 'POINT_ACTIVE', x: computedCursor.x, y: computedCursor.y })
-
-      let dwellProgress = 0
-      if (this.profile.dwellEnabled && timestampMs >= this.dwellCooldownUntilMs) {
-        if (
-          !this.dwellAnchor ||
-          Math.hypot(computedCursor.x - this.dwellAnchor.x, computedCursor.y - this.dwellAnchor.y) >
-            this.profile.dwellRadiusPx
-        ) {
-          this.dwellAnchor = computedCursor
-          this.dwellStartMs = timestampMs
-        } else if (this.dwellStartMs !== null) {
-          const dwelledMs = timestampMs - this.dwellStartMs
-          dwellProgress = Math.min(1, dwelledMs / this.profile.dwellMs)
-          if (dwelledMs >= this.profile.dwellMs) {
-            events.push({ type: 'DWELL_CLICK', x: computedCursor.x, y: computedCursor.y })
-            this.dwellAnchor = null
-            this.dwellStartMs = null
-            this.dwellCooldownUntilMs = timestampMs + this.profile.dwellCooldownMs
-            dwellProgress = 0
-          }
-        }
-      } else {
-        this.dwellAnchor = null
-        this.dwellStartMs = null
-      }
+      const dwellProgress = this.evaluateDwellClick(computedCursor, timestampMs, events)
 
       return {
         gesture: 'POINT',
@@ -509,30 +485,7 @@ export class HandGestureProcessor {
     if (this.stableGesture === 'POINT') {
       this.lastCursor = computedCursor
       events.push({ type: 'POINT_ACTIVE', x: computedCursor.x, y: computedCursor.y })
-
-      if (this.profile.dwellEnabled && timestampMs >= this.dwellCooldownUntilMs) {
-        if (
-          !this.dwellAnchor ||
-          Math.hypot(computedCursor.x - this.dwellAnchor.x, computedCursor.y - this.dwellAnchor.y) >
-            this.profile.dwellRadiusPx
-        ) {
-          this.dwellAnchor = computedCursor
-          this.dwellStartMs = timestampMs
-        } else if (this.dwellStartMs !== null) {
-          const dwelledMs = timestampMs - this.dwellStartMs
-          dwellProgress = Math.min(1, dwelledMs / this.profile.dwellMs)
-          if (dwelledMs >= this.profile.dwellMs) {
-            events.push({ type: 'DWELL_CLICK', x: computedCursor.x, y: computedCursor.y })
-            this.dwellAnchor = null
-            this.dwellStartMs = null
-            this.dwellCooldownUntilMs = timestampMs + this.profile.dwellCooldownMs
-            dwellProgress = 0
-          }
-        }
-      } else {
-        this.dwellAnchor = null
-        this.dwellStartMs = null
-      }
+      dwellProgress = this.evaluateDwellClick(computedCursor, timestampMs, events)
     }
 
     return {
@@ -545,6 +498,37 @@ export class HandGestureProcessor {
       wantsHighFps: this.stableGesture === 'POINT',
       events
     }
+  }
+
+  private evaluateDwellClick(
+    cursor: { x: number; y: number },
+    timestampMs: number,
+    events: HandProcessorEvent[]
+  ): number {
+    if (!this.profile.dwellEnabled || timestampMs < this.dwellCooldownUntilMs) {
+      this.dwellAnchor = null
+      this.dwellStartMs = null
+      return 0
+    }
+    if (
+      !this.dwellAnchor ||
+      Math.hypot(cursor.x - this.dwellAnchor.x, cursor.y - this.dwellAnchor.y) >
+        this.profile.dwellRadiusPx
+    ) {
+      this.dwellAnchor = cursor
+      this.dwellStartMs = timestampMs
+      return 0
+    }
+    if (this.dwellStartMs === null) return 0
+    const dwelledMs = timestampMs - this.dwellStartMs
+    if (dwelledMs >= this.profile.dwellMs) {
+      events.push({ type: 'DWELL_CLICK', x: cursor.x, y: cursor.y })
+      this.dwellAnchor = null
+      this.dwellStartMs = null
+      this.dwellCooldownUntilMs = timestampMs + this.profile.dwellCooldownMs
+      return 0
+    }
+    return Math.min(1, dwelledMs / this.profile.dwellMs)
   }
 
   private computeDirectCursor(
