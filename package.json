@@ -48,6 +48,7 @@
       }
     ],
     "win": {
+      "icon": "assets/icons/icon.ico",
       "target": [
         "nsis",
         "portable"
@@ -56,9 +57,13 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/icons/icon.ico",
+      "uninstallerIcon": "assets/icons/icon.ico",
+      "installerHeaderIcon": "assets/icons/icon.ico"
     },
     "mac": {
+      "icon": "assets/icons/icon.png",
       "category": "public.app-category.utilities",
       "target": [
         "dmg",
@@ -71,6 +76,7 @@
       }
     },
     "linux": {
+      "icon": "assets/icons/icon.png",
       "category": "Utility",
       "target": [
         "AppImage",

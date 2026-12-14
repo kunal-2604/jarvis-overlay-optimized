@@ -40,7 +40,20 @@ let speechSidecar: MoonshineSpeechSidecar | null = null
 let contextStore: ContextStore | null = null
 
 function createTrayIconImage(): Electron.NativeImage {
-  // 16x16 BGRA bitmap (cyan ring on dark slate background) — works reliably on Windows/macOS/Linux Tray
+  const iconCandidates = app.isPackaged
+    ? [join(process.resourcesPath, 'assets', 'icons', 'icon.png')]
+    : [join(app.getAppPath(), 'assets', 'icons', 'icon.png')]
+
+  for (const iconPath of iconCandidates) {
+    if (existsSync(iconPath)) {
+      const loaded = nativeImage.createFromPath(iconPath)
+      if (!loaded.isEmpty()) {
+        return loaded.resize({ width: 16, height: 16, quality: 'best' })
+      }
+    }
+  }
+
+  // Fallback 16x16 BGRA bitmap (cyan ring on dark slate background)
   const size = 16
   const buf = Buffer.alloc(size * size * 4)
   for (let y = 0; y < size; y++) {

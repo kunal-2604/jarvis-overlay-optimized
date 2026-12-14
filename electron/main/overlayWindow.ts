@@ -1,5 +1,14 @@
-import { BrowserWindow, screen, shell } from 'electron'
+import { app, BrowserWindow, screen, shell } from 'electron'
+import { existsSync } from 'fs'
 import { join } from 'path'
+
+function resolveWindowIconPath(): string | undefined {
+  const fileName = process.platform === 'win32' ? 'icon.ico' : 'icon.png'
+  const candidate = app.isPackaged
+    ? join(process.resourcesPath, 'assets', 'icons', fileName)
+    : join(app.getAppPath(), 'assets', 'icons', fileName)
+  return existsSync(candidate) ? candidate : undefined
+}
 
 let overlayWindow: BrowserWindow | null = null
 
@@ -36,6 +45,7 @@ export function createOverlayWindow(): BrowserWindow {
     y,
     width,
     height,
+    icon: resolveWindowIconPath(),
     transparent: true,
     frame: false,
     alwaysOnTop: true,
