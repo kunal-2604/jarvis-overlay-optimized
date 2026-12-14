@@ -20,7 +20,7 @@
   },
   "build": {
     "appId": "com.jarvis.assist-overlay",
-    "productName": "JARVIS Assistive Overlay",
+    "productName": "JARVIS",
     "asar": true,
     "asarUnpack": [
       "**/*.node",
@@ -50,14 +50,17 @@
     "win": {
       "icon": "assets/icons/icon.ico",
       "target": [
-        "nsis",
-        "portable"
+        "nsis"
       ],
-      "artifactName": "${productName}-${version}-win-${arch}.${ext}"
+      "artifactName": "${productName}-Setup-${version}-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
+      "perMachine": false,
       "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "JARVIS",
       "installerIcon": "assets/icons/icon.ico",
       "uninstallerIcon": "assets/icons/icon.ico",
       "installerHeaderIcon": "assets/icons/icon.ico"

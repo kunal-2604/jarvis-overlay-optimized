@@ -5,8 +5,11 @@ const assistAPI: AssistAPI = {
   setIgnoreMouseEvents: (ignore: boolean) => {
     ipcRenderer.send('assist:set-ignore-mouse', ignore)
   },
-  setWindowFocusable: (focusable: boolean) => {
-    ipcRenderer.send('assist:set-window-focusable', focusable)
+  openGeminiSetup: (mode) => {
+    ipcRenderer.send('assist:open-gemini-setup', mode)
+  },
+  closeGeminiSetup: () => {
+    ipcRenderer.send('assist:close-gemini-setup')
   },
   moveMouseFast: (x: number, y: number) => {
     ipcRenderer.send('assist:move-mouse-fast', { x, y })
@@ -96,6 +99,12 @@ const assistAPI: AssistAPI = {
     const listener = (_event: Electron.IpcRendererEvent, error: string) => callback(error)
     ipcRenderer.on('assist:speech-error', listener)
     return () => ipcRenderer.removeListener('assist:speech-error', listener)
+  },
+  onGeminiKeyUpdated: (callback) => {
+    const listener = (_event: Electron.IpcRendererEvent, status: Parameters<typeof callback>[0]) =>
+      callback(status)
+    ipcRenderer.on('assist:gemini-key-updated', listener)
+    return () => ipcRenderer.removeListener('assist:gemini-key-updated', listener)
   },
   onAssistantEvent: (callback) => {
     const listener = (

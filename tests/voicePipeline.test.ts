@@ -294,6 +294,7 @@ describe('VoiceOrchestrator + Command-keyword smart dictation', () => {
     await orchestrator.handleFinalTranscript('faster scroll')
     await orchestrator.handleFinalTranscript('scroll speed turbo')
     await orchestrator.handleFinalTranscript('close settings')
+    await orchestrator.handleFinalTranscript('quit')
     await orchestrator.handleFinalTranscript('quit jarvis')
 
     expect(dispatched).toEqual([
@@ -312,6 +313,7 @@ describe('VoiceOrchestrator + Command-keyword smart dictation', () => {
       { type: 'SET_EYE_SCROLL_SPEED', speedLevel: 'up' },
       { type: 'SET_EYE_SCROLL_SPEED', speedLevel: 'turbo' },
       { type: 'TOGGLE_SETTINGS', visible: false },
+      { type: 'QUIT_APP' },
       { type: 'QUIT_APP' }
     ])
 

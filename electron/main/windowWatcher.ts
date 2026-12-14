@@ -86,8 +86,13 @@ export class WindowWatcher {
       const windowTitle = win.title ?? ''
       const processId = win.owner?.processId ?? 0
 
-      // Ignore our own overlay window so target app context remains stable
-      if (processId === process.pid || windowTitle === 'JARVIS Assistive Overlay') {
+      // Ignore our own overlay/setup windows so target app context remains stable
+      if (
+        processId === process.pid ||
+        windowTitle === 'JARVIS' ||
+        windowTitle === 'JARVIS Setup' ||
+        windowTitle === 'JARVIS Assistive Overlay'
+      ) {
         return
       }
 

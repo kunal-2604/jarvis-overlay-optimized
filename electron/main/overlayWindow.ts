@@ -11,6 +11,8 @@ function resolveWindowIconPath(): string | undefined {
 }
 
 let overlayWindow: BrowserWindow | null = null
+let setupWindow: BrowserWindow | null = null
+let setupWindowMode: 'onboarding' | 'settings' | null = null
 
 export function getOverlayWindow(): BrowserWindow | null {
   return overlayWindow
@@ -25,15 +27,87 @@ export function setOverlayIgnoreMouse(ignore: boolean): void {
   }
 }
 
-export function setOverlayFocusable(focusable: boolean): void {
-  if (!overlayWindow || overlayWindow.isDestroyed()) return
-  overlayWindow.setFocusable(focusable)
-  if (focusable) {
-    overlayWindow.setIgnoreMouseEvents(false)
-    overlayWindow.focus()
-  } else {
-    overlayWindow.blur()
+export function closeSetupWindow(): void {
+  if (setupWindow && !setupWindow.isDestroyed()) {
+    setupWindow.close()
   }
+  setupWindow = null
+  setupWindowMode = null
+}
+
+export function openSetupWindow(mode: 'onboarding' | 'settings'): BrowserWindow {
+  if (setupWindow && !setupWindow.isDestroyed()) {
+    if (setupWindowMode !== mode) {
+      setupWindowMode = mode
+      if (process.env.ELECTRON_RENDERER_URL) {
+        const base = process.env.ELECTRON_RENDERER_URL.replace(/\/$/, '')
+        void setupWindow.loadURL(`${base}/?setup=${mode}`)
+      } else {
+        void setupWindow.loadFile(join(__dirname, '../renderer/index.html'), {
+          search: `setup=${mode}`
+        })
+      }
+    }
+    if (setupWindow.isMinimized()) setupWindow.restore()
+    setupWindow.show()
+    setupWindow.focus()
+    return setupWindow
+  }
+
+  setupWindowMode = mode
+  const win = new BrowserWindow({
+    width: 440,
+    height: 360,
+    title: 'JARVIS Setup',
+    icon: resolveWindowIconPath(),
+    backgroundColor: '#0b0e15',
+    frame: false,
+    transparent: false,
+    alwaysOnTop: true,
+    center: true,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    focusable: true,
+    show: false,
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false
+    }
+  })
+
+  win.once('ready-to-show', () => {
+    if (!win.isDestroyed()) {
+      win.show()
+      win.focus()
+    }
+  })
+
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://') || url.startsWith('http://')) {
+      void shell.openExternal(url)
+    }
+    return { action: 'deny' }
+  })
+
+  if (process.env.ELECTRON_RENDERER_URL) {
+    const base = process.env.ELECTRON_RENDERER_URL.replace(/\/$/, '')
+    void win.loadURL(`${base}/?setup=${mode}`)
+  } else {
+    void win.loadFile(join(__dirname, '../renderer/index.html'), {
+      search: `setup=${mode}`
+    })
+  }
+
+  win.on('closed', () => {
+    setupWindow = null
+    setupWindowMode = null
+  })
+
+  setupWindow = win
+  return win
 }
 
 export function createOverlayWindow(): BrowserWindow {

@@ -19,7 +19,8 @@ export interface GeminiKeyUpdateResult extends GeminiKeyStatus {
 
 export interface AssistAPI {
   setIgnoreMouseEvents: (ignore: boolean) => void
-  setWindowFocusable: (focusable: boolean) => void
+  openGeminiSetup: (mode: 'onboarding' | 'settings') => void
+  closeGeminiSetup: () => void
   moveMouseFast: (x: number, y: number) => void
   triggerEmergencyStop: (reason?: string) => Promise<void>
   quitApp: () => Promise<void>
@@ -48,6 +49,7 @@ export interface AssistAPI {
   onSpeechTranscript: (callback: (payload: SpeechTranscriptPayload) => void) => () => void
   onSpeechStatus: (callback: (status: string) => void) => () => void
   onSpeechError: (callback: (error: string) => void) => () => void
+  onGeminiKeyUpdated: (callback: (status: GeminiKeyStatus) => void) => () => void
   onAssistantEvent: (callback: (event: AssistantEvent) => void) => () => void
 }
 

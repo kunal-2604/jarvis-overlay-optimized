@@ -1035,6 +1035,35 @@ body,
   gap: 12px;
 }
 
+.gemini-setup-standalone {
+  width: 100vw;
+  height: 100vh;
+  background: #0b0e15;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  pointer-events: auto;
+}
+
+.gemini-setup-card-standalone {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+  justify-content: space-between;
+  padding: 20px 22px;
+}
+
+.gemini-setup-standalone .gemini-setup-header {
+  -webkit-app-region: drag;
+  cursor: move;
+}
+
+.gemini-no-drag {
+  -webkit-app-region: no-drag;
+}
+
 .gemini-setup-header {
   display: flex;
   align-items: center;

@@ -7,7 +7,13 @@ import type { ActiveAppContext, AssetHealthStatus, AssistAction, Mode, ProfileId
 import { GeminiClient, type GeminiQueryRequest } from './ai/geminiClient'
 import type { PlanExecutor } from './execution/executor'
 import type { AssistantOrchestrator } from './intelligence/assistantOrchestrator'
-import { getOverlayWindow, setOverlayFocusable, setOverlayIgnoreMouse } from './overlayWindow'
+import { shutdownApplication } from './index'
+import {
+  closeSetupWindow,
+  getOverlayWindow,
+  openSetupWindow,
+  setOverlayIgnoreMouse
+} from './overlayWindow'
 import type { PlatformDriver } from './platform/PlatformDriver'
 import type { ContextStore, LongTermPreferences } from './storage/contextStore'
 import {
@@ -195,8 +201,12 @@ export function registerIpcHandlers(services: MainServices): void {
     setOverlayIgnoreMouse(Boolean(ignore))
   })
 
-  ipcMain.on('assist:set-window-focusable', (_event, focusable: boolean) => {
-    setOverlayFocusable(Boolean(focusable))
+  ipcMain.on('assist:open-gemini-setup', (_event, mode: 'onboarding' | 'settings') => {
+    openSetupWindow(mode === 'onboarding' ? 'onboarding' : 'settings')
+  })
+
+  ipcMain.on('assist:close-gemini-setup', () => {
+    closeSetupWindow()
   })
 
   ipcMain.handle('assist:emergency-stop', (_event, reason: string) => {
@@ -204,7 +214,7 @@ export function registerIpcHandlers(services: MainServices): void {
   })
 
   ipcMain.handle('assist:quit-app', () => {
-    app.quit()
+    shutdownApplication()
   })
 
   ipcMain.handle('assist:get-active-app', () => {
@@ -287,11 +297,19 @@ export function registerIpcHandlers(services: MainServices): void {
       }
       services.contextStore.updatePreferences({ onboardingCompleted: true })
       const current = process.env.GEMINI_API_KEY
-      return {
-        ok: true,
+      const status = {
         configured: isGeminiKeyConfigured(current),
         maskedKey: maskApiKey(current),
         onboardingCompleted: true
+      }
+      const win = getOverlayWindow()
+      if (win && !win.isDestroyed()) {
+        win.webContents.send('assist:gemini-key-updated', status)
+      }
+      closeSetupWindow()
+      return {
+        ok: true,
+        ...status
       }
     } catch (err) {
       return {
@@ -306,6 +324,7 @@ export function registerIpcHandlers(services: MainServices): void {
 
   ipcMain.handle('assist:skip-gemini-setup', () => {
     const updated = services.contextStore.updatePreferences({ onboardingCompleted: true })
+    closeSetupWindow()
     return { onboardingCompleted: updated.onboardingCompleted }
   })
 

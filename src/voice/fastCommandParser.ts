@@ -126,7 +126,16 @@ const ALWAYS_ON_RULES: CommandRule[] = [
     actions: [{ type: 'TOGGLE_PLAN_PANEL', visible: false }]
   },
   {
-    phrases: ['quit jarvis', 'exit jarvis', 'close jarvis', 'shut down jarvis'],
+    phrases: [
+      'quit',
+      'exit',
+      'quit app',
+      'exit app',
+      'quit jarvis',
+      'exit jarvis',
+      'close jarvis',
+      'shut down jarvis'
+    ],
     actions: [{ type: 'QUIT_APP' }],
     exactOnly: true
   }

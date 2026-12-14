@@ -14,10 +14,15 @@ import {
   registerIpcHandlers,
   triggerEmergencyStop
 } from './ipcHandlers'
-import { createOverlayWindow, getOverlayWindow } from './overlayWindow'
+import {
+  closeSetupWindow,
+  createOverlayWindow,
+  getOverlayWindow,
+  openSetupWindow
+} from './overlayWindow'
 import { NutPlatformDriver } from './platform/nutDriver'
 import { ContextStore } from './storage/contextStore'
-import { resolveEnvLoadCandidates } from './storage/envConfig'
+import { isGeminiKeyConfigured, resolveEnvLoadCandidates } from './storage/envConfig'
 import { createDefaultToolRegistry } from './tools/registry'
 import { MoonshineSpeechSidecar } from './voice/moonshineSidecar'
 import { WindowWatcher } from './windowWatcher'
@@ -82,7 +87,7 @@ function createTrayIconImage(): Electron.NativeImage {
 
 function setupTray(): void {
   tray = new Tray(createTrayIconImage())
-  tray.setToolTip('JARVIS Assistive Overlay')
+  tray.setToolTip('JARVIS')
 
   const rebuildMenu = () => {
     const win = getOverlayWindow()
@@ -104,7 +109,7 @@ function setupTray(): void {
       { type: 'separator' },
       {
         label: 'Quit JARVIS',
-        click: () => app.quit()
+        click: () => shutdownApplication()
       }
     ])
     tray?.setContextMenu(menu)
@@ -118,6 +123,24 @@ function setupTray(): void {
     else win.showInactive()
     rebuildMenu()
   })
+}
+
+export function shutdownApplication(): void {
+  globalShortcut.unregisterAll()
+  closeSetupWindow()
+  windowWatcher?.stop()
+  speechSidecar?.stop()
+  if (tray) {
+    tray.destroy()
+    tray = null
+  }
+  const win = getOverlayWindow()
+  if (win && !win.isDestroyed()) {
+    win.destroy()
+  }
+  contextStore?.close()
+  app.quit()
+  setTimeout(() => app.exit(0), 400).unref()
 }
 
 const gotSingleInstanceLock = app.requestSingleInstanceLock()
@@ -248,6 +271,15 @@ if (!gotSingleInstanceLock) {
     setupTray()
     windowWatcher.start()
 
+    const isSmoke = process.argv.includes('--smoke-test')
+    const needsOnboarding =
+      !isSmoke &&
+      !isGeminiKeyConfigured(process.env.GEMINI_API_KEY) &&
+      !contextStore.getSnapshot().preferences.onboardingCompleted
+    if (needsOnboarding) {
+      openSetupWindow('onboarding')
+    }
+
     // Global emergency stop hotkey available in every mode
     const registered = globalShortcut.register('CommandOrControl+Shift+Space', () => {
       triggerEmergencyStop('hotkey')
@@ -278,6 +310,7 @@ if (!gotSingleInstanceLock) {
 
   app.on('will-quit', () => {
     globalShortcut.unregisterAll()
+    closeSetupWindow()
     windowWatcher?.stop()
     speechSidecar?.stop()
     contextStore?.close()
