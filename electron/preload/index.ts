@@ -5,6 +5,9 @@ const assistAPI: AssistAPI = {
   setIgnoreMouseEvents: (ignore: boolean) => {
     ipcRenderer.send('assist:set-ignore-mouse', ignore)
   },
+  setWindowFocusable: (focusable: boolean) => {
+    ipcRenderer.send('assist:set-window-focusable', focusable)
+  },
   moveMouseFast: (x: number, y: number) => {
     ipcRenderer.send('assist:move-mouse-fast', { x, y })
   },
@@ -22,6 +25,15 @@ const assistAPI: AssistAPI = {
   },
   getContextSnapshot: () => {
     return ipcRenderer.invoke('assist:get-context-snapshot')
+  },
+  getGeminiKeyStatus: () => {
+    return ipcRenderer.invoke('assist:get-gemini-key-status')
+  },
+  setGeminiKey: (apiKey) => {
+    return ipcRenderer.invoke('assist:set-gemini-key', apiKey)
+  },
+  skipGeminiSetup: () => {
+    return ipcRenderer.invoke('assist:skip-gemini-setup')
   },
   updatePreferences: (patch) => {
     return ipcRenderer.invoke('assist:update-preferences', patch)

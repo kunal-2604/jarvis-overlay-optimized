@@ -1,8 +1,15 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { ContextStore } from '../electron/main/storage/contextStore'
+import {
+  isGeminiKeyConfigured,
+  maskApiKey,
+  resolveEnvLoadCandidates,
+  resolveWritableEnvPath,
+  upsertEnvVar
+} from '../electron/main/storage/envConfig'
 import { AssistantEventBus, IntentPayloadSchema } from '../src/core/events'
 
 const tempDirs: string[] = []
@@ -78,6 +85,45 @@ describe('ContextStore (3-layer SQLite persistence)', () => {
       store2.appendTurn({ sessionId: 's1', role: 'user', text: `Turn ${i}` })
     }
     expect(store2.getCompactContextForLLM(3).recentTurns).toHaveLength(3)
+    expect(store2.getSnapshot().preferences.onboardingCompleted).toBe(false)
+    store2.updatePreferences({ onboardingCompleted: true })
+    expect(store2.getSnapshot().preferences.onboardingCompleted).toBe(true)
     store2.close()
+  })
+})
+
+describe('envConfig (Gemini API key storage & masking)', () => {
+  it('validates, masks, and safely updates/clears GEMINI_API_KEY in .env without touching other vars', () => {
+    expect(isGeminiKeyConfigured(undefined)).toBe(false)
+    expect(isGeminiKeyConfigured('your_gemini_api_key_here')).toBe(false)
+    expect(isGeminiKeyConfigured('AIzaSyDemoKey9876')).toBe(true)
+    expect(maskApiKey('your_gemini_api_key_here')).toBeNull()
+    expect(maskApiKey('AIzaSyDemoKey9876')).toBe('AIza••••9876')
+
+    const dir = mkdtempSync(join(tmpdir(), 'jarvis-env-'))
+    tempDirs.push(dir)
+    const envPath = join(dir, '.env')
+    writeFileSync(envPath, '# Header\nGEMINI_FAST_MODEL=gemini-3.1-flash-lite\n', 'utf8')
+
+    upsertEnvVar(envPath, 'GEMINI_API_KEY', 'AIzaSyFirstKey1111')
+    expect(readFileSync(envPath, 'utf8')).toContain('GEMINI_API_KEY=AIzaSyFirstKey1111')
+    expect(readFileSync(envPath, 'utf8')).toContain('GEMINI_FAST_MODEL=gemini-3.1-flash-lite')
+
+    upsertEnvVar(envPath, 'GEMINI_API_KEY', 'AIzaSyUpdatedKey2222')
+    const afterUpdate = readFileSync(envPath, 'utf8')
+    expect(afterUpdate).toContain('GEMINI_API_KEY=AIzaSyUpdatedKey2222')
+    expect(afterUpdate).not.toContain('AIzaSyFirstKey1111')
+
+    upsertEnvVar(envPath, 'GEMINI_API_KEY', null)
+    const afterClear = readFileSync(envPath, 'utf8')
+    expect(afterClear).not.toContain('GEMINI_API_KEY=')
+    expect(afterClear).toContain('GEMINI_FAST_MODEL=gemini-3.1-flash-lite')
+
+    expect(existsSync(envPath)).toBe(true)
+    expect(resolveWritableEnvPath(false, '/app', '/userData')).toBe(join('/app', '.env'))
+    expect(resolveWritableEnvPath(true, '/app', '/userData')).toBe(join('/userData', '.env'))
+    expect(resolveEnvLoadCandidates(true, '/app', '/bin/app.exe', '/userData')[0]).toBe(
+      join('/userData', '.env')
+    )
   })
 })

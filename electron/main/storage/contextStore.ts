@@ -29,6 +29,7 @@ export interface LongTermPreferences {
   llmProvider: 'gemini' | 'ollama'
   ollamaModel: string
   allowedRoots: string[]
+  onboardingCompleted: boolean
 }
 
 export interface ContextSnapshot {
@@ -69,7 +70,8 @@ export function createDefaultPreferences(defaultAllowedRoots: string[] = []): Lo
     sttEngine: 'moonshine',
     llmProvider: 'gemini',
     ollamaModel: 'qwen2.5:3b',
-    allowedRoots: defaultAllowedRoots
+    allowedRoots: defaultAllowedRoots,
+    onboardingCompleted: false
   }
 }
 

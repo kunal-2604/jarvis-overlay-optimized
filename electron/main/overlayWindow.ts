@@ -1,4 +1,4 @@
-import { BrowserWindow, screen } from 'electron'
+import { BrowserWindow, screen, shell } from 'electron'
 import { join } from 'path'
 
 let overlayWindow: BrowserWindow | null = null
@@ -13,6 +13,17 @@ export function setOverlayIgnoreMouse(ignore: boolean): void {
     overlayWindow.setIgnoreMouseEvents(true, { forward: true })
   } else {
     overlayWindow.setIgnoreMouseEvents(false)
+  }
+}
+
+export function setOverlayFocusable(focusable: boolean): void {
+  if (!overlayWindow || overlayWindow.isDestroyed()) return
+  overlayWindow.setFocusable(focusable)
+  if (focusable) {
+    overlayWindow.setIgnoreMouseEvents(false)
+    overlayWindow.focus()
+  } else {
+    overlayWindow.blur()
   }
 }
 
@@ -52,6 +63,13 @@ export function createOverlayWindow(): BrowserWindow {
 
   win.once('ready-to-show', () => {
     win.showInactive()
+  })
+
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://') || url.startsWith('http://')) {
+      void shell.openExternal(url)
+    }
+    return { action: 'deny' }
   })
 
   if (process.env.ELECTRON_RENDERER_URL) {

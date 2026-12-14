@@ -149,7 +149,7 @@ function describeModeAction(action: AssistAction, fallbackPhrase: string): strin
 }
 
 function simplifyCaptionError(raw: string): string {
-  if (raw.includes('GEMINI_API_KEY')) return 'Add your Gemini API key in .env'
+  if (raw.includes('GEMINI_API_KEY')) return 'Add your Gemini key in Settings'
   if (raw.includes('cooling down') || raw.includes('quota')) {
     return 'Busy right now — try again in a moment'
   }

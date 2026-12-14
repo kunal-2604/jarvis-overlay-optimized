@@ -11,8 +11,73 @@
     "smoke": "npm run build && node scripts/run-electron-vite.mjs electron --smoke-test",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
+    "clean": "node -e \"const fs=require('fs'); for (const d of ['out','dist','release']) fs.rmSync(d,{recursive:true,force:true})\"",
     "pack:dir": "npm run build && electron-builder --dir",
-    "dist:win": "npm run build && electron-builder --win"
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:linux": "npm run build && electron-builder --linux",
+    "dist:all": "npm run build && electron-builder --win --mac --linux"
+  },
+  "build": {
+    "appId": "com.jarvis.assist-overlay",
+    "productName": "JARVIS Assistive Overlay",
+    "asar": true,
+    "asarUnpack": [
+      "**/*.node",
+      "**/node_modules/get-windows/**"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "package.json",
+      "!**/*.map"
+    ],
+    "extraResources": [
+      {
+        "from": "assets",
+        "to": "assets"
+      },
+      {
+        "from": "electron/main/voice",
+        "to": "electron/main/voice",
+        "filter": [
+          "*.py"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "artifactName": "${productName}-${version}-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "artifactName": "${productName}-${version}-mac-${arch}.${ext}",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "JARVIS uses the microphone for voice commands and dictation.",
+        "NSCameraUsageDescription": "JARVIS uses the camera for hand-gesture cursor control and eye-gaze scrolling."
+      }
+    },
+    "linux": {
+      "category": "Utility",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "artifactName": "${productName}-${version}-linux-${arch}.${ext}"
+    }
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

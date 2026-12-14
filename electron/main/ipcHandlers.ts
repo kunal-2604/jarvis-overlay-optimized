@@ -7,9 +7,15 @@ import type { ActiveAppContext, AssetHealthStatus, AssistAction, Mode, ProfileId
 import { GeminiClient, type GeminiQueryRequest } from './ai/geminiClient'
 import type { PlanExecutor } from './execution/executor'
 import type { AssistantOrchestrator } from './intelligence/assistantOrchestrator'
-import { getOverlayWindow, setOverlayIgnoreMouse } from './overlayWindow'
+import { getOverlayWindow, setOverlayFocusable, setOverlayIgnoreMouse } from './overlayWindow'
 import type { PlatformDriver } from './platform/PlatformDriver'
 import type { ContextStore, LongTermPreferences } from './storage/contextStore'
+import {
+  isGeminiKeyConfigured,
+  maskApiKey,
+  resolveWritableEnvPath,
+  upsertEnvVar
+} from './storage/envConfig'
 import type { MoonshineSpeechSidecar } from './voice/moonshineSidecar'
 import type { WindowWatcher } from './windowWatcher'
 
@@ -189,6 +195,10 @@ export function registerIpcHandlers(services: MainServices): void {
     setOverlayIgnoreMouse(Boolean(ignore))
   })
 
+  ipcMain.on('assist:set-window-focusable', (_event, focusable: boolean) => {
+    setOverlayFocusable(Boolean(focusable))
+  })
+
   ipcMain.handle('assist:emergency-stop', (_event, reason: string) => {
     triggerEmergencyStop(reason || 'hud')
   })
@@ -248,6 +258,55 @@ export function registerIpcHandlers(services: MainServices): void {
 
   ipcMain.handle('assist:get-context-snapshot', () => {
     return services.contextStore.getSnapshot()
+  })
+
+  ipcMain.handle('assist:get-gemini-key-status', () => {
+    const rawKey = process.env.GEMINI_API_KEY
+    const prefs = services.contextStore.getSnapshot().preferences
+    return {
+      configured: isGeminiKeyConfigured(rawKey),
+      maskedKey: maskApiKey(rawKey),
+      onboardingCompleted: Boolean(prefs.onboardingCompleted)
+    }
+  })
+
+  ipcMain.handle('assist:set-gemini-key', (_event, apiKey: string) => {
+    const trimmed = typeof apiKey === 'string' ? apiKey.trim() : ''
+    try {
+      const envPath = resolveWritableEnvPath(
+        app.isPackaged,
+        app.getAppPath(),
+        app.getPath('userData')
+      )
+      if (!trimmed) {
+        upsertEnvVar(envPath, 'GEMINI_API_KEY', null)
+        delete process.env.GEMINI_API_KEY
+      } else {
+        upsertEnvVar(envPath, 'GEMINI_API_KEY', trimmed)
+        process.env.GEMINI_API_KEY = trimmed
+      }
+      services.contextStore.updatePreferences({ onboardingCompleted: true })
+      const current = process.env.GEMINI_API_KEY
+      return {
+        ok: true,
+        configured: isGeminiKeyConfigured(current),
+        maskedKey: maskApiKey(current),
+        onboardingCompleted: true
+      }
+    } catch (err) {
+      return {
+        ok: false,
+        configured: isGeminiKeyConfigured(process.env.GEMINI_API_KEY),
+        maskedKey: maskApiKey(process.env.GEMINI_API_KEY),
+        onboardingCompleted: Boolean(services.contextStore.getSnapshot().preferences.onboardingCompleted),
+        error: err instanceof Error ? err.message : String(err)
+      }
+    }
+  })
+
+  ipcMain.handle('assist:skip-gemini-setup', () => {
+    const updated = services.contextStore.updatePreferences({ onboardingCompleted: true })
+    return { onboardingCompleted: updated.onboardingCompleted }
   })
 
   ipcMain.handle('assist:update-preferences', (_event, patch: Partial<LongTermPreferences>) => {

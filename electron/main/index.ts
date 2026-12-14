@@ -1,5 +1,6 @@
 import { app, globalShortcut, Menu, nativeImage, shell, Tray } from 'electron'
 import dotenv from 'dotenv'
+import { existsSync } from 'fs'
 import { join } from 'path'
 import { AssistantEventBus } from '../../src/core/events'
 import { GeminiClient } from './ai/geminiClient'
@@ -16,12 +17,22 @@ import {
 import { createOverlayWindow, getOverlayWindow } from './overlayWindow'
 import { NutPlatformDriver } from './platform/nutDriver'
 import { ContextStore } from './storage/contextStore'
+import { resolveEnvLoadCandidates } from './storage/envConfig'
 import { createDefaultToolRegistry } from './tools/registry'
 import { MoonshineSpeechSidecar } from './voice/moonshineSidecar'
 import { WindowWatcher } from './windowWatcher'
 
 // Load .env strictly inside the Main Process (never expose GEMINI_API_KEY to Renderer)
-dotenv.config({ path: join(app.getAppPath(), '.env') })
+const envCandidates = resolveEnvLoadCandidates(
+  app.isPackaged,
+  app.getAppPath(),
+  process.execPath,
+  app.getPath('userData')
+)
+const activeEnvPath = envCandidates.find((p) => existsSync(p))
+if (activeEnvPath) {
+  dotenv.config({ path: activeEnvPath })
+}
 
 let tray: Tray | null = null
 let windowWatcher: WindowWatcher | null = null

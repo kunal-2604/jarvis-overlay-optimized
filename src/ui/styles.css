@@ -1001,6 +1001,225 @@ body,
   display: inline-flex;
 }
 
+.hud-tile-wide {
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* ============================================================
+   Theme 1: Obsidian Glass — Gemini API Key Setup Modal
+   ============================================================ */
+
+.gemini-setup-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 8, 13, 0.56);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+  z-index: 10002;
+}
+
+.gemini-setup-card {
+  width: min(410px, calc(100vw - 32px));
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(11, 14, 21, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.72);
+  color: #f4f6fa;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gemini-setup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gemini-setup-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gemini-setup-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f4f6fa;
+}
+
+.gemini-setup-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: #cbd5e1;
+}
+
+.gemini-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gemini-status-pill {
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.gemini-status-ok {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.gemini-status-missing {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.gemini-link {
+  font-size: 12px;
+  font-weight: 500;
+  color: #38bdf8;
+  text-decoration: none;
+}
+
+.gemini-link:hover {
+  text-decoration: underline;
+}
+
+.gemini-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 10px;
+  background: rgba(18, 22, 33, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.gemini-input-wrap:focus-within {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+}
+
+.gemini-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #f4f6fa;
+  font-size: 12.5px;
+  padding: 6px 0;
+}
+
+.gemini-input::placeholder {
+  color: #64748b;
+}
+
+.gemini-eye-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.gemini-eye-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.gemini-error {
+  font-size: 12px;
+  color: #fca5a5;
+}
+
+.gemini-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.gemini-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.obsidian-btn,
+.ap-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.obsidian-btn:hover:not(:disabled),
+.ap-mini-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+}
+
+.obsidian-btn:disabled,
+.ap-mini-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.obsidian-btn-primary {
+  background: rgba(37, 99, 235, 0.28);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #f8fafc;
+  font-weight: 600;
+  box-shadow: 0 0 14px rgba(37, 99, 235, 0.28);
+}
+
+.obsidian-btn-primary:hover:not(:disabled) {
+  background: rgba(37, 99, 235, 0.44);
+  border-color: rgba(56, 189, 248, 0.8);
+  color: #ffffff;
+}
+
+.obsidian-btn-danger {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+}
+
+.obsidian-btn-danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fecaca;
+}
+
 /* ============================================================
    Theme 1: Obsidian Glass — Eye Scroll Edge Bar & Calibration
    ============================================================ */

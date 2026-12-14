@@ -6,14 +6,29 @@ import type { ActiveAppContext, AssistAction, Mode, ProfileId } from '../src/cor
 import type { SpeechTranscriptPayload } from '../src/voice/sttProvider'
 import type { GeminiBridgeResult } from '../src/voice/voiceOrchestrator'
 
+export interface GeminiKeyStatus {
+  configured: boolean
+  maskedKey: string | null
+  onboardingCompleted: boolean
+}
+
+export interface GeminiKeyUpdateResult extends GeminiKeyStatus {
+  ok: boolean
+  error?: string
+}
+
 export interface AssistAPI {
   setIgnoreMouseEvents: (ignore: boolean) => void
+  setWindowFocusable: (focusable: boolean) => void
   moveMouseFast: (x: number, y: number) => void
   triggerEmergencyStop: (reason?: string) => Promise<void>
   quitApp: () => Promise<void>
   getActiveApp: () => Promise<ActiveAppContext>
   getCursorPosition: () => Promise<{ x: number; y: number }>
   getContextSnapshot: () => Promise<ContextSnapshot>
+  getGeminiKeyStatus: () => Promise<GeminiKeyStatus>
+  setGeminiKey: (apiKey: string) => Promise<GeminiKeyUpdateResult>
+  skipGeminiSetup: () => Promise<{ onboardingCompleted: boolean }>
   updatePreferences: (patch: Partial<LongTermPreferences>) => Promise<LongTermPreferences>
   resolveConfirmation: (planId: string, approved: boolean) => Promise<PlanRunResult | null>
   undoLastTool: () => Promise<{ ok: boolean; message: string }>

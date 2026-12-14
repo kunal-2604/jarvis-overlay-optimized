@@ -21,6 +21,7 @@ import {
   type TranscriptFeedItem
 } from './components/AssistantPanel'
 import { ContextualDock } from './components/ContextualDock'
+import { GeminiSetupModal } from './components/GeminiSetupModal'
 import { OverlayHUD } from './components/OverlayHUD'
 import { VirtualCursor } from './components/VirtualCursor'
 
@@ -73,6 +74,11 @@ export const App: React.FC = () => {
   languageRef.current = language
   const [dockVisible, setDockVisible] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [geminiConfigured, setGeminiConfigured] = useState(false)
+  const [geminiMaskedKey, setGeminiMaskedKey] = useState<string | null>(null)
+  const [geminiModalMode, setGeminiModalMode] = useState<'onboarding' | 'settings' | null>(null)
+  const geminiModalOpenRef = useRef(false)
+  geminiModalOpenRef.current = geminiModalMode !== null
 
   // Assistant Plan Preview, Confirmation & Feed state (Integration Step 4)
   const [planOpen, setPlanOpen] = useState(false)
@@ -403,6 +409,13 @@ export const App: React.FC = () => {
     void window.assistAPI.getActiveApp().then(setActiveApp)
     void window.assistAPI.getContextSnapshot().then((snap) => {
       setLanguage(snap.preferences.preferredLanguage)
+    })
+    void window.assistAPI.getGeminiKeyStatus().then((status) => {
+      setGeminiConfigured(status.configured)
+      setGeminiMaskedKey(status.maskedKey)
+      if (!status.configured && !status.onboardingCompleted) {
+        setGeminiModalMode('onboarding')
+      }
     })
 
     const unsubStop = window.assistAPI.onEmergencyStop((reason) => {
@@ -1017,8 +1030,42 @@ export const App: React.FC = () => {
   }, [])
 
   const handleInteractiveLeave = useCallback(() => {
+    if (geminiModalOpenRef.current) return
     window.assistAPI.setIgnoreMouseEvents(true)
   }, [])
+
+  useEffect(() => {
+    if (geminiModalMode !== null) {
+      window.assistAPI.setWindowFocusable(true)
+      return () => {
+        window.assistAPI.setWindowFocusable(false)
+        window.assistAPI.setIgnoreMouseEvents(true)
+      }
+    }
+    window.assistAPI.setWindowFocusable(false)
+    window.assistAPI.setIgnoreMouseEvents(true)
+    return undefined
+  }, [geminiModalMode])
+
+  const handleSaveGeminiKey = useCallback(
+    async (apiKey: string): Promise<{ ok: boolean; error?: string }> => {
+      const res = await window.assistAPI.setGeminiKey(apiKey)
+      setGeminiConfigured(res.configured)
+      setGeminiMaskedKey(res.maskedKey)
+      if (res.ok) {
+        setGeminiModalMode(null)
+        setCaption(res.configured ? 'Key saved' : 'Key removed')
+      }
+      return { ok: res.ok, error: res.error }
+    },
+    [setCaption]
+  )
+
+  const handleSkipGeminiSetup = useCallback(async () => {
+    await window.assistAPI.skipGeminiSetup()
+    setGeminiModalMode(null)
+    setCaption('Skipped · Add key in Settings')
+  }, [setCaption])
 
   const handleEmergencyStop = useCallback(() => {
     void window.assistAPI.triggerEmergencyStop('hud-button')
@@ -1351,6 +1398,7 @@ export const App: React.FC = () => {
         language={language}
         planOpen={planOpen}
         settingsOpen={settingsOpen}
+        geminiConfigured={geminiConfigured}
         activeApp={activeApp}
         caption={caption}
         captionVisible={captionVisible}
@@ -1369,6 +1417,10 @@ export const App: React.FC = () => {
         onCycleLanguage={handleCycleLanguage}
         onTogglePlanPanel={() => setPlanOpen((o) => !o)}
         onToggleSettings={() => setSettingsOpen((o) => !o)}
+        onOpenGeminiSettings={() => {
+          setSettingsOpen(false)
+          setGeminiModalMode('settings')
+        }}
         onCalibrateGaze={() => void startEyeCalibration()}
         onQuit={handleQuit}
       />
@@ -1384,6 +1436,17 @@ export const App: React.FC = () => {
             style={{ width: `${Math.round(Math.max(14, gazeEdge.progress * 100))}%` }}
           />
         </div>
+      )}
+
+      {geminiModalMode && (
+        <GeminiSetupModal
+          mode={geminiModalMode}
+          configured={geminiConfigured}
+          maskedKey={geminiMaskedKey}
+          onSaveKey={handleSaveGeminiKey}
+          onSkip={handleSkipGeminiSetup}
+          onClose={() => setGeminiModalMode(null)}
+        />
       )}
 
       {/* Guided 3-Point Eye Calibration Overlay */}

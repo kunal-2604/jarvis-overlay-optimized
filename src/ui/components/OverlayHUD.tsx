@@ -15,6 +15,7 @@ interface OverlayHUDProps {
   language: 'en' | 'hi' | 'hinglish'
   planOpen: boolean
   settingsOpen: boolean
+  geminiConfigured: boolean
   activeApp: ActiveAppContext | null
   caption: string | null
   captionVisible: boolean
@@ -33,6 +34,7 @@ interface OverlayHUDProps {
   onCycleLanguage: () => void
   onTogglePlanPanel: () => void
   onToggleSettings: () => void
+  onOpenGeminiSettings: () => void
   onCalibrateGaze: () => void
   onQuit: () => void
 }
@@ -79,6 +81,7 @@ export const OverlayHUD: React.FC<OverlayHUDProps> = ({
   language,
   planOpen,
   settingsOpen,
+  geminiConfigured,
   activeApp,
   caption,
   captionVisible,
@@ -97,6 +100,7 @@ export const OverlayHUD: React.FC<OverlayHUDProps> = ({
   onCycleLanguage,
   onTogglePlanPanel,
   onToggleSettings,
+  onOpenGeminiSettings,
   onCalibrateGaze,
   onQuit
 }) => {
@@ -399,6 +403,24 @@ export const OverlayHUD: React.FC<OverlayHUDProps> = ({
               </span>
             </button>
           </div>
+
+          <button
+            type="button"
+            className={`hud-tile hud-tile-wide ${geminiConfigured ? 'hud-tile-active' : ''}`}
+            onClick={onOpenGeminiSettings}
+          >
+            <span className="hud-tile-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+              </svg>
+            </span>
+            <span className="hud-tile-copy">
+              <span className="hud-tile-label">Gemini Key</span>
+              <span className="hud-tile-value">
+                {geminiConfigured ? 'Saved' : 'Add key'}
+              </span>
+            </span>
+          </button>
         </div>
       )}
     </div>
